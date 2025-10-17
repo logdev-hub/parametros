@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculadora LEC • ES • PP (A vs B) — Clínica Popular</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root{
+      --brand:#0ea5e9; /* azul suave */
+      --ink:#0f172a;   /* slate-900 */
+      --muted:#475569; /* slate-600 */
+      --card:#ffffff;
+      --bg:#f8fafc;
+    }
+    body{background:var(--bg); color:var(--ink)}
+    .brand{color:var(--brand)}
+    .card{border:0; box-shadow:0 6px 24px rgba(2,8,23,0.06); border-radius:1rem}
+    .form-section{background:#fff; border-radius:1rem; padding:1.25rem}
+    .help{font-size:.9rem; color:var(--muted)}
+    .badge-soft{background:rgba(14,165,233,.1); color:var(--brand); border:1px solid rgba(14,165,233,.2)}
+    .result-number{font-variant-numeric:tabular-nums; font-weight:700}
+    .btn-brand{background:var(--brand); border:0}
+    .btn-brand:hover{filter:brightness(.95)}
+    .accordion-button:not(.collapsed){background:#e6f4fb}
+    .sticky-footer{position:sticky; bottom:0; background:#fff; border-top:1px solid #e2e8f0}
+  </style>
+</head>
+<body>
+  <header class="py-4">
+    <div class="container">
+      <div class="d-flex align-items-center gap-3">
+        <div class="display-6 mb-0">🧮</div>
+        <div>
+          <h1 class="h3 mb-1">Calculadora <span class="brand">LEC • ES • PP</span> com Comparativo A vs B</h1>
+          <p class="help mb-0">Insira os parâmetros e calcule Lote Econômico de Compra (LEC/EOQ), Estoque de Segurança (ES), Ponto de Pedido (PP) e custos anuais. Tudo explicado passo a passo.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container pb-5">
+    <!-- Parâmetros gerais -->
+    <section class="mb-4">
+      <div class="form-section">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-2">
+          <h2 class="h5 mb-0">⚙️ Parâmetros gerais</h2>
+          <span class="badge rounded-pill badge-soft">Unidades por ano/dia • R$ • dias</span>
+        </div>
+        <div class="row g-3">
+          <div class="col-6 col-lg-2">
+            <label class="form-label">Demanda anual (D)</label>
+            <input id="D" type="number" class="form-control" value="75000" min="0" step="1">
+            <div class="help">unidades/ano</div>
+          </div>
+          <div class="col-6 col-lg-2">
+            <label class="form-label">Demanda diária (d)</label>
+            <input id="d" type="number" class="form-control" value="250" min="0" step="1">
+            <div class="help">unidades/dia</div>
+          </div>
+          <div class="col-6 col-lg-2">
+            <label class="form-label">Custo por pedido (S)</label>
+            <input id="S" type="number" class="form-control" value="200" min="0" step="0.01">
+            <div class="help">R$ por pedido</div>
+          </div>
+          <div class="col-6 col-lg-2">
+            <label class="form-label">Taxa de manutenção (i)</label>
+            <input id="i" type="number" class="form-control" value="0.18" min="0" max="1" step="0.01">
+            <div class="help">fração/ano (ex.: 0,18 = 18%)</div>
+          </div>
+          <div class="col-6 col-lg-2">
+            <label class="form-label">Nível de serviço (z)</label>
+            <input id="z" type="number" class="form-control" value="1.88" min="0" step="0.01">
+            <div class="help">z do nível (ex.: 97% → 1,88)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fornecedor A -->
+    <section class="mb-4">
+      <div class="form-section">
+        <h2 class="h5 mb-3">🏷️ Fornecedor A</h2>
+        <div class="row g-3">
+          <div class="col-6 col-lg-3">
+            <label class="form-label">Preço unitário (R$)</label>
+            <input id="preco_A" type="number" class="form-control" value="1.5" min="0" step="0.01">
+          </div>
+          <div class="col-6 col-lg-3">
+            <label class="form-label">Prazo (dias)</label>
+            <input id="prazo_A" type="number" class="form-control" value="5" min="0" step="1">
+          </div>
+          <div class="col-6 col-lg-3">
+            <label class="form-label">Desvio (σ)</label>
+            <input id="desvio_A" type="number" class="form-control" value="60" min="0" step="0.01">
+            <div class="help">desvio do consumo diário</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fornecedor B -->
+    <section class="mb-4">
+      <div class="form-section">
+        <h2 class="h5 mb-3">🏷️ Fornecedor B</h2>
+        <div class="row g-3">
+          <div class="col-6 col-lg-3">
+            <label class="form-label">Preço unitário (R$)</label>
+            <input id="preco_B" type="number" class="form-control" value="1.4" min="0" step="0.01">
+          </div>
+          <div class="col-6 col-lg-3">
+            <label class="form-label">Prazo (dias)</label>
+            <input id="prazo_B" type="number" class="form-control" value="8" min="0" step="1">
+          </div>
+          <div class="col-6 col-lg-3">
+            <label class="form-label">Desvio (σ)</label>
+            <input id="desvio_B" type="number" class="form-control" value="100" min="0" step="0.01">
+            <div class="help">desvio do consumo diário</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="d-grid d-md-flex gap-2 mb-4">
+      <button id="btnCalc" class="btn btn-brand btn-lg px-4">Calcular 🔍</button>
+      <button id="btnClear" class="btn btn-outline-secondary btn-lg px-4">Limpar</button>
+    </div>
+
+    <section class="row g-4" id="resultados" aria-live="polite"></section>
+
+    <section class="mt-4" id="comparativo"></section>
+
+    <div class="sticky-footer mt-5 py-3">
+      <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="help">Fórmulas (sem LaTeX): H = i × preço; LEC = √(2DS/H); ES = z × σ × √L; PP = d × L + ES.</div>
+        <div class="help">© 2025 • Didático para profissionais de Logística 🧑‍⚕️📦</div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const $ = (id)=>document.getElementById(id);
+    function idSafe(name){ return name.replace(/\s+/g,'-').replace(/[^\w-]/g,''); }
+
+    function brl(x){
+      return x.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+    }
+    function num(x,dec=0){
+      return Number(x).toLocaleString('pt-BR',{minimumFractionDigits:dec, maximumFractionDigits:dec});
+    }
+    function rd(x,dec=2){
+      const p = Math.pow(10,dec); return Math.round((x + Number.EPSILON)*p)/p;
+    }
+
+    function lerFloat(id){
+      const v = $(id).value.replace(',', '.');
+      return parseFloat(v || '0');
+    }
+
+    function calcularFornecedor({nome, preco, prazo, desvio}, glob){
+      const {D,d,S,i,z} = glob;
+      const H = i * preco; // custo de manter por unidade/ano
+      const LEC = Math.sqrt( (2*D*S) / H );
+      const ES = z * desvio * Math.sqrt(prazo); // (mantém variável interna SS como ES)
+      const PP = d * prazo + ES;
+      const n = D / LEC; // pedidos/ano
+      const custoPedir = n * S;
+      const estoqueMedio = (LEC/2) + ES;
+      const custoManter = estoqueMedio * H;
+      const custoAquisicao = D * preco;
+      const custoTotal = custoAquisicao + custoPedir + custoManter;
+
+      return {
+        nome,
+        H, LEC, SS: ES, ROP: PP, // preserva chaves esperadas em outras funções
+        n, custoPedir, estoqueMedio, custoManter, custoAquisicao, custoTotal
+      };
+    }
+
+    function passoAPassoHTML(r, glob){
+      const {D,d,S,i,z} = glob;
+      const safe = idSafe(r.nome);
+      return `
+      <div class="accordion" id="acc-${safe}">
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#col-${safe}" aria-expanded="false" aria-controls="col-${safe}">📘 Explicações e fórmulas — ${r.nome}</button>
+          </h2>
+          <div id="col-${safe}" class="accordion-collapse collapse" data-bs-parent="#acc-${safe}">
+            <div class="accordion-body">
+              <ol class="mb-0">
+                <li class="mb-2"><strong>H (custo de manter por unidade/ano)</strong>: H = i × preço = ${num(i,2)} × ${brl(r.custoAquisicao / D)} = <span class="result-number">${brl(r.H)}</span> por un./ano. <span class="help d-block">Interpretação: fração do preço que representa o custo anual de capital/armazenagem.</span></li>
+                <li class="mb-2"><strong>LEC (lote econômico)</strong>: LEC = √(2DS/H) = √(2×${num(D)}×${brl(S)} / ${brl(r.H)}) = <span class="result-number">${num(Math.round(r.LEC))} un</span>. <span class="help d-block">Equilíbrio entre custos de pedir e manter.</span></li>
+                <li class="mb-2"><strong>ES (estoque de segurança)</strong>: ES = z × σ × √L → <span class="result-number">${num(Math.round(r.SS))} un</span>. <span class="help d-block">Protege contra variabilidade da demanda durante o prazo.</span></li>
+                <li class="mb-2"><strong>PP (ponto de pedido)</strong>: PP = d × L + ES = ${num(d)}×${num((r.ROP - r.SS)/d)} + ${num(Math.round(r.SS))} = <span class="result-number">${num(Math.round(r.ROP))} un</span>. <span class="help d-block">Quando atingir esse nível, emitir novo pedido.</span></li>
+                <li class="mb-2"><strong>n (pedidos/ano) e custo de pedir</strong>: n = D/LEC = ${num(D)} / ${num(Math.round(r.LEC))} = ${num(rd(r.n,2),2)} → custo = n×S = ${num(rd(r.n,2),2)} × ${brl(S)} = <span class="result-number">${brl(rd(r.custoPedir,2))}</span>.</li>
+                <li class="mb-2"><strong>Estoque médio e custo de manter</strong>: Em = LEC/2 + ES = ${num(Math.round(r.LEC/2))} + ${num(Math.round(r.SS))} = ${num(Math.round(r.estoqueMedio))} → manter = Em×H = ${num(Math.round(r.estoqueMedio))} × ${brl(r.H)} = <span class="result-number">${brl(rd(r.custoManter,2))}</span>.</li>
+                <li class="mb-2"><strong>Custo de aquisição</strong>: D×preço = ${num(D)} × ${brl(r.custoAquisicao / D)} = <span class="result-number">${brl(rd(r.custoAquisicao,2))}</span>.</li>
+                <li class="mb-0"><strong>Custo total anual</strong>: aquisição + pedir + manter = ${brl(rd(r.custoAquisicao,2))} + ${brl(rd(r.custoPedir,2))} + ${brl(rd(r.custoManter,2))} = <span class="result-number">${brl(rd(r.custoTotal,2))}</span>.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function cardHTML(r){
+      return `
+      <div class="col-12 col-lg-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h3 class="h5 mb-0">${r.nome}</h3>
+              <span class="badge text-bg-light">Custo total anual</span>
+            </div>
+            <div class="display-6 mb-3">${brl(rd(r.custoTotal,2))}</div>
+
+            <div class="row row-cols-2 g-2 mb-3">
+              <div class="col"><div class="p-2 bg-light rounded">H<br><span class="result-number">${brl(rd(r.H,2))}</span></div></div>
+              <div class="col"><div class="p-2 bg-light rounded">LEC<br><span class="result-number">${num(Math.round(r.LEC))} un</span></div></div>
+              <div class="col"><div class="p-2 bg-light rounded">ES<br><span class="result-number">${num(Math.round(r.SS))} un</span></div></div>
+              <div class="col"><div class="p-2 bg-light rounded">PP<br><span class="result-number">${num(Math.round(r.ROP))} un</span></div></div>
+              <div class="col"><div class="p-2 bg-light rounded">Pedidos/ano<br><span class="result-number">${num(rd(r.n,2),2)}</span></div></div>
+              <div class="col"><div class="p-2 bg-light rounded">C. pedir<br><span class="result-number">${brl(rd(r.custoPedir,2))}</span></div></div>
+              <div class="col"><div class="p-2 bg-light rounded">Estoque médio<br><span class="result-number">${num(Math.round(r.estoqueMedio))} un</span></div></div>
+              <div class="col"><div class="p-2 bg-light rounded">C. manter<br><span class="result-number">${brl(rd(r.custoManter,2))}</span></div></div>
+              <div class="col-12"><div class="p-2 bg-light rounded">C. aquisição<br><span class="result-number">${brl(rd(r.custoAquisicao,2))}</span></div></div>
+            </div>
+
+            ${passoAPassoHTML(r, globState)}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function comparativoHTML(a,b){
+      const dif = b.custoTotal - a.custoTotal; // positivo: B mais caro
+      const vencedor = dif < 0 ? 'Fornecedor B' : (dif>0 ? 'Fornecedor A' : 'Empate');
+      const valor = Math.abs(dif);
+      const subt = vencedor==='Empate' ? 'Custos totais praticamente iguais' : `${vencedor} é mais econômico`;
+      return `
+        <div class="card">
+          <div class="card-body">
+            <h3 class="h5 mb-1">📊 Comparativo</h3>
+            <p class="text-muted mb-3">Resumo entre A e B considerando aquisição, pedir e manter.</p>
+            <div class="row g-3 align-items-center">
+              <div class="col-md">
+                <div class="p-3 bg-light rounded">
+                  <div class="small text-uppercase text-muted">Diferença absoluta</div>
+                  <div class="display-6">${brl(rd(valor,2))}</div>
+                  <div class="help mb-0">${subt}</div>
+                </div>
+              </div>
+              <div class="col-md">
+                <ul class="mb-0">
+                  <li>A — Total: <strong>${brl(rd(a.custoTotal,2))}</strong></li>
+                  <li>B — Total: <strong>${brl(rd(b.custoTotal,2))}</strong></li>
+                  <li>Recomendação: <strong>${vencedor}</strong></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    let globState = {};
+
+    function calcular(){
+      // ler globais
+      const D = lerFloat('D');
+      const d = lerFloat('d');
+      const S = lerFloat('S');
+      const i = lerFloat('i');
+      const z = lerFloat('z');
+
+      if([D,d,S,i,z].some(x=>!isFinite(x) || x<0)){
+        alert('Verifique os campos gerais: use números válidos.');
+        return;
+      }
+      globState = {D,d,S,i,z};
+
+      // fornecedores
+      const A = {
+        nome:'Fornecedor A',
+        preco: lerFloat('preco_A'),
+        prazo: lerFloat('prazo_A'),
+        desvio: lerFloat('desvio_A')
+      };
+      const B = {
+        nome:'Fornecedor B',
+        preco: lerFloat('preco_B'),
+        prazo: lerFloat('prazo_B'),
+        desvio: lerFloat('desvio_B')
+      };
+      if([A.preco,A.prazo,A.desvio,B.preco,B.prazo,B.desvio].some(x=>!isFinite(x) || x<0)){
+        alert('Verifique os campos de fornecedores: use números válidos.');
+        return;
+      }
+
+      const rA = calcularFornecedor(A, globState);
+      const rB = calcularFornecedor(B, globState);
+
+      const grid = cardHTML(rA) + cardHTML(rB);
+      $('resultados').innerHTML = grid;
+      $('comparativo').innerHTML = comparativoHTML(rA, rB);
+    }
+
+    function limpar(){
+      document.querySelectorAll('input').forEach(inp=>{
+        if(['D','d','S','i','z','preco_A','prazo_A','desvio_A','preco_B','prazo_B','desvio_B'].includes(inp.id)) return; // mantém defaults
+        inp.value = '';
+      });
+      $('resultados').innerHTML = '';
+      $('comparativo').innerHTML = '';
+    }
+
+    $('btnCalc').addEventListener('click', calcular);
+    $('btnClear').addEventListener('click', limpar);
+
+    // Cálculo inicial com os valores do enunciado
+    window.addEventListener('DOMContentLoaded', calcular);
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
